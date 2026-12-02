@@ -255,6 +255,10 @@ Tool versions are pinned in:
 
 Dependabot monitors both files weekly and raises PRs automatically. Dependabot PRs are auto-merged once CI (`make lint` + `make build`) passes. Each merge to master finds the highest version-sorted release tag, bumps its patch number, and immediately builds and publishes a new image to GHCR. Version sorting keeps releases advancing correctly when multiple tags point to the same commit.
 
+CodeQL's advanced workflow scans Actions and Python on `master` pushes and pull
+requests targeting `master`. It produces the required `Analyze (actions)` and
+`Analyze (python)` checks for Dependabot PRs as well as other pull requests.
+
 To pin or roll back to a specific release, use the image tag:
 
 ```bash
