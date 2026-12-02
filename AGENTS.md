@@ -200,6 +200,8 @@ Startup logs include: runtime mode, working directory, HOME, all tool versions, 
 
 **ci** workflow runs `make lint` and `make build` on every PR to master, acting as the CI gate for auto-merge.
 
+**CodeQL** uses `.github/workflows/codeql.yml` for advanced Actions and Python analyses on pushes and pull requests targeting `master`. The required `Analyze (actions)` and `Analyze (python)` status checks run on Dependabot PRs through the `pull_request` trigger. The workflow uses no secrets and supports `workflow_dispatch` for setup verification.
+
 **tag-and-publish** workflow triggers on every push to master: selects the highest version-sorted `v*` tag, bumps the patch version, pushes the new tag, then builds and pushes the image to `ghcr.io/<owner>/docker-ai-cli-agents` tagged `latest` and `<version>`. Combined into one job because `GITHUB_TOKEN`-pushed tags cannot trigger separate workflow runs. Version sorting avoids retry loops on an older tag when multiple tags reference the same commit.
 
 ---
