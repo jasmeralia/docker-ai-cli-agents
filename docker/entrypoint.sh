@@ -156,7 +156,7 @@ ensure_statusline() {
 }
 
 register_serena_claude() {
-  if ! claude mcp list 2>/dev/null | grep -q "^serena"; then
+  if ! claude mcp list 2>/dev/null | grep "^serena" > /dev/null; then
     log INFO "registering Serena MCP server with Claude Code"
     claude mcp add --scope user serena -- \
       "${serena_bin}" start-mcp-server --context=claude-code --project-from-cwd \

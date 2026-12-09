@@ -4,7 +4,7 @@
 
 Prefer the repo `Makefile` for routine validation and image creation:
 
-- `make lint` — runs hadolint, shellcheck, yamllint, and the smoke tests
+- `make lint` — runs hadolint, shellcheck, yamllint, ruff, mypy, pylint, and the smoke tests
 - `make lint SMOKE_IMAGE=docker-ai-cli-agents:test` — also runs container smoke checks
 - `make build` — builds the Docker image (derives release version from the latest git tag)
 - `make build IMAGE=docker-ai-cli-agents:test` — build with a custom tag
