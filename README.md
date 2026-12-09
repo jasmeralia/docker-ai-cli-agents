@@ -241,7 +241,7 @@ The [codex-plugin-cc](https://github.com/openai/codex-plugin-cc) plugin is baked
 
 | Target | Description |
 |---|---|
-| `make lint` | Run all linters (hadolint, shellcheck, yamllint, ruff, mypy, pylint) and smoke tests |
+| `make lint` | Run hadolint, ShellCheck, yamllint, Ruff, mypy, Pylint, and smoke tests |
 | `make lint SMOKE_IMAGE=docker-ai-cli-agents:test` | Also run container smoke tests |
 | `make build` | Build the image (release version from latest git tag) |
 | `make build IMAGE=docker-ai-cli-agents:test` | Build with a custom tag |
