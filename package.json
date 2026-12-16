@@ -4,9 +4,9 @@
   "private": true,
   "description": "Package manifest for npm tool versions tracked by Dependabot",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.337",
+    "@anthropic-ai/claude-code": "2.1.346",
     "@ccusage/codex": "19.0.0",
-    "@openai/codex": "0.174.0",
-    "ccusage": "20.1.2"
+    "@openai/codex": "0.177.4",
+    "ccusage": "20.1.3"
   }
 }
