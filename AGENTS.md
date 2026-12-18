@@ -31,7 +31,7 @@ Primary goals:
 
 ## Base Image
 
-`node:26`
+`node:26.15.1` (pinned to the first release that fixes CVE-2026-143945; update this patch version deliberately as security releases arrive).
 
 All npm tools (Claude Code, Codex, ccusage, ccusage-codex) are installed from `package.json` via `npm ci --prefix /opt/npm-tools` for reproducible builds. Dependabot tracks the npm ecosystem and raises PRs when new versions are available.
 
