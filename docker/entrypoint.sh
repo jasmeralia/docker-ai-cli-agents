@@ -85,8 +85,7 @@ fi
 cd "${HOST_CWD}"
 
 log_level="${AI_CLI_LOG_LEVEL:-info}"
-serena_bin="${SERENA_BIN:-/usr/local/bin/serena}"
-serena_project_cwd="${SERENA_PROJECT_CWD:-${HOST_CWD}}"
+project_cwd="${HOST_CWD}"
 uvx_bin="${UVX_BIN:-/usr/local/bin/uvx}"
 codex_plugin_dir="${CODEX_PLUGIN_DIR:-/opt/claude-plugins/codex}"
 
@@ -155,37 +154,6 @@ ensure_statusline() {
   fi
 }
 
-register_serena_claude() {
-  if ! claude mcp list 2>/dev/null | grep "^serena" > /dev/null; then
-    log INFO "registering Serena MCP server with Claude Code"
-    claude mcp add --scope user serena -- \
-      "${serena_bin}" start-mcp-server --context=claude-code --project-from-cwd \
-      2>/dev/null || log INFO "claude mcp add unavailable; skipping"
-  else
-    log DEBUG "Serena already registered with Claude Code"
-  fi
-}
-
-register_serena_codex() {
-  local codex_config="${HOME}/.codex/config.toml"
-  ensure_dir "${HOME}/.codex"
-  if [[ -f "${codex_config}" ]] && grep -q '^\[mcp_servers\.serena\]' "${codex_config}"; then
-    log DEBUG "Serena already registered with Codex"
-    return 0
-  fi
-  log INFO "registering Serena MCP server with Codex"
-  cat >> "${codex_config}" <<TOML
-
-[mcp_servers.serena]
-command = "${serena_bin}"
-args = ["start-mcp-server", "--project-from-cwd", "--context=codex"]
-cwd = "${serena_project_cwd}"
-startup_timeout_sec = 60
-tool_timeout_sec = 120
-enabled = true
-TOML
-}
-
 run_mode="--claude"
 if [[ $# -gt 0 ]]; then
   run_mode="$1"
@@ -200,7 +168,6 @@ log INFO "claude version: $(command_version claude)"
 log INFO "codex version: $(command_version codex)"
 log INFO "ccusage version: $(command_version ccusage)"
 log INFO "codex usage version: $(command_version ccusage-codex)"
-log INFO "serena version: $(command_version "${serena_bin}")"
 log INFO "uvx version: $(command_version "${uvx_bin}")"
 log INFO "gh version: $(command_version gh)"
 
@@ -208,8 +175,6 @@ ensure_dir "${HOME}/.claude"
 ensure_dir "${HOME}/.codex"
 
 ensure_statusline
-register_serena_claude
-register_serena_codex
 
 case "${run_mode}" in
   --claude)
@@ -239,7 +204,7 @@ case "${run_mode}" in
   --register-mcp-json)
     ensure_dir "${HOME}/.codex"
     exec python3 /usr/local/bin/register-mcp-json \
-      "${1:-${serena_project_cwd}/.mcp.json}" \
+      "${1:-${project_cwd}/.mcp.json}" \
       "${2:-${HOME}/.codex/config.toml}"
     ;;
   --shell)

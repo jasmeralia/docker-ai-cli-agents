@@ -10,7 +10,7 @@ ARG VCS_REF=unknown
 ARG BUILD_DATE=unknown
 
 LABEL org.opencontainers.image.title="docker-ai-cli-agents" \
-      org.opencontainers.image.description="Sandboxed AI dev environment with Claude Code, Codex, Serena MCP, and Odoo MCP for Python and Node.js development." \
+      org.opencontainers.image.description="Sandboxed AI dev environment with Claude Code, Codex, and Odoo MCP for Python and Node.js development." \
       org.opencontainers.image.source="${REPOSITORY_URL}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.created="${BUILD_DATE}" \
@@ -58,21 +58,8 @@ RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
     && rm -rf /var/lib/apt/lists/*
 
 # Install uv to /usr/local/bin so it is accessible to any runtime user
-ENV SERENA_BIN=/usr/local/bin/serena \
-    UVX_BIN=/usr/local/bin/uvx
-RUN curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/usr/local/bin sh
-
-# Install Serena MCP server from pinned version in requirements.txt;
-# tool venv goes to /opt/uv-tools and the wrapper binary to /usr/local/bin.
-COPY requirements.txt /tmp/requirements.txt
-# UV_PYTHON_INSTALL_DIR keeps the downloaded Python 3.13 interpreter out of
-# /root/.local (unreachable by non-root users) and into /opt/uv-python so
-# the venv symlink target is world-executable.
-RUN UV_TOOL_DIR=/opt/uv-tools UV_TOOL_BIN_DIR=/usr/local/bin UV_PYTHON_INSTALL_DIR=/opt/uv-python \
-    uv tool install -p 3.13 "$(grep '^serena-agent' /tmp/requirements.txt | head -1)" --prerelease=allow \
-    && chmod -R a+rX /opt/uv-tools \
-    && { [ ! -d /opt/uv-python ] || chmod -R a+rX /opt/uv-python; } \
-    && test -x "${SERENA_BIN}" \
+ENV UVX_BIN=/usr/local/bin/uvx
+RUN curl -LsSf https://astral.sh/uv/install.sh | UV_INSTALL_DIR=/usr/local/bin sh \
     && test -x "${UVX_BIN}"
 
 # Install npm tools from lockfile for reproducible builds

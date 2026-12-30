@@ -21,7 +21,7 @@ This repository provides a Docker image containing Claude Code (`claude`) and Co
 
 Primary goals:
 
-- Provide one container image with both CLIs plus Serena MCP and Odoo MCP support
+- Provide one container image with both CLIs plus Odoo MCP support
 - Support subscription-based authentication (Claude account for Claude Code, ChatGPT subscription for Codex)
 - Maintain persistent CLI configuration directories outside the container via bind mounts
 - Provide automated version detection via Dependabot, CI gating, and auto-tagging on master push
@@ -43,12 +43,11 @@ The image also installs common development and debugging packages: `build-essent
 
 ## Version Management
 
-Tool versions are tracked in two manifest files:
+Tool versions are tracked in the npm manifest files:
 
 - `package.json` / `package-lock.json` — npm tools: `@anthropic-ai/claude-code`, `@openai/codex`, `ccusage`, `@ccusage/codex`
-- `requirements.txt` — Python tools: `serena-agent`
 
-Dependabot monitors both files (npm and pip ecosystems) and raises PRs automatically. PRs from `dependabot[bot]` are auto-approved and auto-merged once CI passes. The auto-merge workflow authenticates with the `DEPENDABOT_MERGE_TOKEN` repo secret (a fine-grained PAT) rather than the default `GITHUB_TOKEN`, because pushes made with the default token do not trigger other workflows — merges done with it would silently skip tag-and-publish and no image would be built. Each merge to master triggers the tag-and-publish workflow, which finds the highest version-sorted `v*` tag, bumps the patch version, pushes the new tag, then immediately builds and pushes the Docker image to GHCR — all in one job to avoid the same `GITHUB_TOKEN` limitation for tag pushes. Version sorting is important because multiple tags can point to the same commit, where `git describe` may select an older tag.
+Dependabot monitors the npm ecosystem and raises PRs automatically. PRs from `dependabot[bot]` are auto-approved and auto-merged once CI passes. The auto-merge workflow authenticates with the `DEPENDABOT_MERGE_TOKEN` repo secret (a fine-grained PAT) rather than the default `GITHUB_TOKEN`, because pushes made with the default token do not trigger other workflows — merges done with it would silently skip tag-and-publish and no image would be built. Each merge to master triggers the tag-and-publish workflow, which finds the highest version-sorted `v*` tag, bumps the patch version, pushes the new tag, then immediately builds and pushes the Docker image to GHCR — all in one job to avoid the same `GITHUB_TOKEN` limitation for tag pushes. Version sorting is important because multiple tags can point to the same commit, where `git describe` may select an older tag.
 
 The release version is derived from the latest git tag at build time — no separate `versions.json` is needed.
 
@@ -117,8 +116,6 @@ On startup the user phase:
 1. Logs versions of all installed tools
 2. Ensures `~/.claude` and `~/.codex` exist
 3. Installs a default Claude Code statusline script and enables it in settings (if not already present)
-4. Registers Serena MCP with Claude Code (if not already registered)
-5. Registers Serena MCP with Codex (if not already registered)
 
 `.mcp.json` servers are **not** auto-registered into the Codex global config on startup. Use `--register-mcp-json` explicitly when you want to sync them (see MCP Servers section).
 
@@ -127,21 +124,6 @@ On startup the user phase:
 ---
 
 ## MCP Servers
-
-### Serena
-
-Installed via `uv tool install -p 3.13` with the version pinned in `requirements.txt`. Binary at `/usr/local/bin/serena` (env var `SERENA_BIN`). The tool venv lives in `/opt/uv-tools` (world-readable, created at build time by root).
-
-Registered for Claude Code with `--context=claude-code` and for Codex with `--context=codex`. Both use `--project-from-cwd` so Serena detects the project from the actual working directory (the real host path, not `/workdir`). Codex registration sets `cwd` to `HOST_CWD` so the MCP subprocess starts in the correct directory.
-
-The Serena project config for this repo lives in `.serena/project.yml`.
-
-**LSP support** — Serena uses [solidlsp](https://github.com/oraios/solidlsp) to drive language servers. Two categories:
-
-- *Auto-installs the LSP*: bash (`bash-language-server` via npm), TypeScript/JS, Python (pyright), JSON, YAML, TOML, Terraform, Vue, and other npm-distributed LSPs. These work out of the box because Node 20 and npm are in the image.
-- *Requires pre-installed runtime*: Go (gopls), Rust (rust-analyzer), Java/Kotlin (jdtls), Ruby, C/C++ (clangd), and most compiled languages. Serena can drive these LSPs but the toolchain must be added to the Dockerfile first.
-
-The image currently includes Node 25 + npm and Python 3.13, so bash, TypeScript/JavaScript, Python, and the data-format LSPs work without any changes.
 
 ### Odoo MCP
 
@@ -166,7 +148,7 @@ All npm tools are installed via `npm ci --prefix /opt/npm-tools` from `package.j
 | `ccusage` | `ccusage` |
 | `ccusage-codex` | `@ccusage/codex` |
 
-Serena (`serena`) is installed via `uv tool install` from `requirements.txt`. The `uvx` binary is used to run Odoo MCP on demand.
+The `uvx` binary is used to run Odoo MCP on demand.
 
 ---
 
@@ -194,7 +176,7 @@ Startup logs include: runtime mode, working directory, HOME, all tool versions, 
 
 ## CI/CD
 
-**Dependabot** monitors `package.json` (npm), `requirements.txt` (pip), GitHub Actions, and the Docker base image. It raises weekly PRs for updates.
+**Dependabot** monitors `package.json` (npm), GitHub Actions, and the Docker base image. It raises weekly PRs for updates.
 
 **dependabot-auto-merge** workflow auto-approves and enables auto-merge for Dependabot PRs once CI passes.
 

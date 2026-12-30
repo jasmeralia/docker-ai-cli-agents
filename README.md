@@ -1,18 +1,17 @@
 # docker-ai-cli-agents
 
-Docker image and automation for running Claude Code and Codex CLI in a sandboxed utility container, with Serena MCP and optional Odoo MCP pre-configured for both agents.
+Docker image and automation for running Claude Code and Codex CLI in a sandboxed utility container, with optional Odoo MCP pre-configured for both agents.
 
 ## What this repo includes
 
 - A Docker image built on `node:26` with Claude Code, Codex CLI, and usage analyzers installed from npm
-- [Serena MCP](https://github.com/oraios/serena) — code intelligence server, always registered for both agents on startup
 - [Odoo MCP](https://github.com/ivnvxd/mcp-server-odoo) — Odoo ERP integration, configured once on the host via bind-mounted config files
 - A mode-selecting entrypoint for `--claude`, `--codex`, `--ccusage`, `--codexusage`, `--register-mcp-json`, or `--shell`
 - A default Claude Code statusline (context/session/week usage) installed automatically on first run
 - Common debugging utilities including `curl`, `file`, `git`, `jq`, `less`, `nano`, `procps`, `ripgrep`, `sqlite3`, and `tree`
-- `package.json` + `requirements.txt` as the source of truth for tool versions
+- `package.json` as the source of truth for tool versions
 - In-place tool self-updates inside long-running containers: the npm tools tree is owned by the runtime user and doubles as npm's global prefix, so Claude Code's built-in auto-updater works without sudo or a container recreation (pinned versions remain the baseline for fresh containers)
-- Dependabot tracking npm, pip, GitHub Actions, and Docker base image
+- Dependabot tracking npm, GitHub Actions, and Docker base image
 - Auto-merge for Dependabot PRs (with CI gate) and automatic patch tagging and image publish on every master merge
 
 ## Build
@@ -29,7 +28,7 @@ docker build \
   -t docker-ai-cli-agents:latest .
 ```
 
-Tool versions come from `package.json` (npm) and `requirements.txt` (pip) baked into the image via `npm ci` and `uv tool install`.
+Tool versions come from `package.json` (npm), baked into the image via `npm ci`.
 
 ## Included system tools
 
@@ -164,24 +163,6 @@ gh auth login --with-token <<< "github_pat_..."
 
 ## MCP servers
 
-### Serena (always active)
-
-[Serena](https://github.com/oraios/serena) provides code-intelligence tools (symbol search, semantic editing, diagnostics). It is registered unconditionally for both Claude Code and Codex on every container start. No configuration required.
-
-Serena uses [solidlsp](https://github.com/oraios/solidlsp) to drive language servers. Whether a given language works depends on what's available in the image:
-
-**Works out of the box** — LSP binary is auto-downloaded or provided by Node/Python already in the image:
-- Bash/shell (`bash-language-server` via npm)
-- TypeScript / JavaScript (`typescript-language-server` via npm)
-- Python (pyright, auto-downloaded; or jedi/ty if pre-installed)
-- JSON, YAML, TOML (auto-downloaded LSPs)
-- Terraform, Vue, and others with npm-distributed LSPs
-
-**Requires adding the runtime to the image** — Serena knows how to drive these LSPs but the compiler/toolchain is not included:
-- Go (needs `gopls`), Rust (needs `rust-analyzer`), Java/Kotlin (needs JDK + jdtls), Ruby, C/C++ (clangd), and most other compiled languages
-
-To add a language, install its toolchain in the Dockerfile and verify Serena can find the LSP binary at container startup.
-
 ### Project `.mcp.json` (Codex manual registration)
 
 Claude Code natively loads `.mcp.json` from the project root. Codex has no equivalent — its MCP config is global (`~/.codex/config.toml`). The image includes a helper script to bridge the gap when you intentionally want to sync a project's `.mcp.json` into the Codex global config:
@@ -251,9 +232,8 @@ The [codex-plugin-cc](https://github.com/openai/codex-plugin-cc) plugin is baked
 Tool versions are pinned in:
 
 - `package.json` — npm tools (`@anthropic-ai/claude-code`, `@openai/codex`, `ccusage`, `@ccusage/codex`)
-- `requirements.txt` — Python tools (`serena-agent`)
 
-Dependabot monitors both files weekly and raises PRs automatically. Dependabot PRs are auto-merged once CI (`make lint` + `make build`) passes. Each merge to master finds the highest version-sorted release tag, bumps its patch number, and immediately builds and publishes a new image to GHCR. Version sorting keeps releases advancing correctly when multiple tags point to the same commit.
+Dependabot monitors it weekly and raises PRs automatically. Dependabot PRs are auto-merged once CI (`make lint` + `make build`) passes. Each merge to master finds the highest version-sorted release tag, bumps its patch number, and immediately builds and publishes a new image to GHCR. Version sorting keeps releases advancing correctly when multiple tags point to the same commit.
 
 CodeQL's advanced workflow scans Actions and Python on `master` pushes and pull
 requests targeting `master`. It produces the required `Analyze (actions)` and

@@ -26,9 +26,3 @@ updates:
       - '*'
   reviewers:
   - jasmeralia
-- package-ecosystem: pip
-  directory: /
-  schedule:
-    interval: weekly
-  reviewers:
-  - jasmeralia
